@@ -1,1 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Во что поиграть?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1b1744;
+    --panel: #272267;
+    --text: #f3f0ff;
+    --muted: #a9a3d9;
+    --accent: #ff5c7a;
+    --accent-dark: #c93a57;
+    --chip-on: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  main { width: 100%; max-width: 560px; text-align: center; }
+  h1 {
+    font-size: clamp(2rem, 7vw, 3rem);
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .sub { color: var(--muted); margin: 0 0 28px; }
 
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 2px solid var(--panel);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--chip-on);
+    border-color: var(--chip-on);
+    color: #2a2000;
+    font-weight: 600;
+  }
+
+  .screen {
+    background: var(--panel);
+    border-radius: 20px;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .game {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    font-weight: 800;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .game.placeholder { color: var(--muted); font-weight: 400; font-size: 1.1rem; }
+  .genre { color: var(--chip-on); margin: 10px 0 0; font-size: 0.95rem; min-height: 1.2em; }
+  .pop { animation: pop 0.25s ease-out; }
+  @keyframes pop { from { transform: scale(0.92); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+
+  .go {
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    padding: 16px 40px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--accent-dark);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .go:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+  .chip:focus-visible, .go:focus-visible { outline: 3px solid var(--chip-on); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pop { animation: none; }
+    .go { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Во что поиграть?</h1>
+  <p class="sub">Выбери жанр и нажми кнопку — сайт подберёт игру.</p>
+
+  <div class="chips" id="chips" role="group" aria-label="Жанры"></div>
+
+  <div class="screen" aria-live="polite">
+    <p class="game placeholder" id="game">Нажми кнопку ниже</p>
+    <p class="genre" id="genre"></p>
+  </div>
+
+  <button class="go" id="go" type="button">Выбрать игру</button>
+</main>
+
+<script>
+  // Добавляй свои игры сюда: { name: "Название", genre: "Жанр" }
+  const GAMES = [
+    { name: "Minecraft", genre: "Песочница" },
+    { name: "Terraria", genre: "Песочница" },
+    { name: "Stardew Valley", genre: "Песочница" },
+    { name: "Cyberpunk 2077", genre: "РПГ" },
+    { name: "The Witcher 3", genre: "РПГ" },
+    { name: "Skyrim", genre: "РПГ" },
+    { name: "Elden Ring", genre: "РПГ" },
+    { name: "Counter-Strike 2", genre: "Шутер" },
+    { name: "Valorant", genre: "Шутер" },
+    { name: "Apex Legends", genre: "Шутер" },
+    { name: "DOOM Eternal", genre: "Шутер" },
+    { name: "Dota 2", genre: "Стратегия" },
+    { name: "Civilization VI", genre: "Стратегия" },
+    { name: "Age of Empires II", genre: "Стратегия" },
+    { name: "Among Us", genre: "С друзьями" },
+    { name: "Fall Guys", genre: "С друзьями" },
+    { name: "Phasmophobia", genre: "С друзьями" },
+    { name: "It Takes Two", genre: "С друзьями" },
+    { name: "Hollow Knight", genre: "Инди" },
+    { name: "Celeste", genre: "Инди" },
+    { name: "Hades", genre: "Инди" },
+    { name: "Undertale", genre: "Инди" },
+    { name: "GTA V", genre: "Экшен" },
+    { name: "Red Dead Redemption 2", genre: "Экшен" },
+    { name: "God of War", genre: "Экшен" },
+    { name: "Resident Evil 4", genre: "Хоррор" },
+    { name: "Dead Space", genre: "Хоррор" },
+    { name: "Outlast", genre: "Хоррор" }
+  ];
+
+  const chipsEl = document.getElementById("chips");
+  const gameEl = document.getElementById("game");
+  const genreEl = document.getElementById("genre");
+  const goBtn = document.getElementById("go");
+
+  const genres = ["Все", ...new Set(GAMES.map(g => g.genre))];
+  let activeGenre = "Все";
+  let lastGame = null;
+
+  genres.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = name;
+    b.setAttribute("aria-pressed", name === activeGenre);
+    b.addEventListener("click", () => {
+      activeGenre = name;
+      chipsEl.querySelectorAll(".chip").forEach(c =>
+        c.setAttribute("aria-pressed", c.textContent === name)
+      );
+    });
+    chipsEl.appendChild(b);
+  });
+
+  goBtn.addEventListener("click", () => {
+    const pool = GAMES.filter(g => activeGenre === "Все" || g.genre === activeGenre);
+    const options = pool.length > 1 ? pool.filter(g => g.name !== lastGame) : pool;
+    const pick = options[Math.floor(Math.random() * options.length)];
+    lastGame = pick.name;
+
+    gameEl.textContent = pick.name;
+    gameEl.classList.remove("placeholder");
+    genreEl.textContent = pick.genre;
+
+    gameEl.classList.remove("pop");
+    void gameEl.offsetWidth;
+    gameEl.classList.add("pop");
+  });
+</script>
+</body>
+</html>
